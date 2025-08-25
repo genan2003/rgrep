@@ -1,16 +1,33 @@
+use clap::Parser;
 use std::path::PathBuf;
 
-#[derive(Debug)]
+#[derive(Debug, Parser)]
+#[command(name = "rgrep", about = "Rust grep clone")]
 pub struct Config {
+    /// Pattern to search for
     pub pattern: String,
+
+    /// Files to search in (optional, reads stdin if none)
     pub files: Vec<PathBuf>,
+
+    /// Case-insensitive search
+    #[arg(short = 'i', long)]
+    pub ignore_case: bool,
+
+    /// Use regex (default: literal search)
+    #[arg(short = 'E', long)]
+    pub regex: bool,
+
+    /// Invert match
+    #[arg(short = 'v', long)]
+    pub invert: bool,
+
+    /// Count matches only
+    #[arg(short = 'c', long)]
+    pub count: bool,
 }
 
 pub fn parse_args() -> Config {
-    let mut args = std::env::args().skip(1);
-    let pattern = args
-        .next()
-        .expect("Usage: rgrep <pattern> [file1 file2 ...]");
-    let files = args.map(PathBuf::from).collect();
-    Config { pattern, files }
+    Config::parse()
 }
+
